@@ -1,7 +1,9 @@
 # Naikaku AI Togo System
 
 [![License: PolyForm Noncommercial](https://img.shields.io/badge/License-PolyForm%20Noncommercial-blue.svg)](./LICENSE)
+[![CI](https://github.com/YAHATAKAHA/naikaku-ai-togo-system/actions/workflows/ci.yml/badge.svg)](https://github.com/YAHATAKAHA/naikaku-ai-togo-system/actions/workflows/ci.yml)
 [![Tests: 329 passed](https://img.shields.io/badge/Tests-329%20passed-success.svg)](https://github.com/YAHATAKAHA/naikaku-ai-togo-system)
+[![Live Demo](https://img.shields.io/badge/Live%20Demo-Hugging%20Face%20Space-FFD21E?logo=huggingface&logoColor=000)](https://huggingface.co/spaces/EMYSTI/naikaku-ai-togo-demo)
 [![TypeScript: v5](https://img.shields.io/badge/TypeScript-v5-3178c6.svg)](https://www.typescriptlang.org/)
 [![Local LLM: Ollama](https://img.shields.io/badge/Local%20LLM-Ollama%20Ready-black.svg)](https://ollama.com/)
 [![GitHub Discussions](https://img.shields.io/badge/GitHub-Discussions-purple.svg)](https://github.com/YAHATAKAHA/naikaku-ai-togo-system/discussions)
@@ -11,6 +13,16 @@ Naikaku AI Togo System is a Japan-built, multi-model AI cabinet workbench for go
 Instead of treating one model as an unchecked operator, Naikaku separates a mission into roles: planning, execution, critique, supervision, scoring, memory, and safety. Runners such as local CLIs or automation tools are attached behind approval gates, scoped permissions, receipts, and artifact review.
 
 [日本語 README](./README.ja.md)
+
+### Quick Try & Preview
+
+- **[Launch Live Browser Demo (Hugging Face Space)](https://huggingface.co/spaces/EMYSTI/naikaku-ai-togo-demo)** — Try the governed cabinet workflow directly in your browser with zero installation or API keys.
+- **[7-Layer Enterprise DLP Architecture](./docs/information-leak-prevention.md)** ([日本語解説](./docs/information-leak-prevention.ja.md)) — Offline Ollama mode, automated secret/PII redaction, and worktree boundary enforcement.
+- **[Latest Release (`v0.1.2`)](https://github.com/YAHATAKAHA/naikaku-ai-togo-system/releases/latest)** — Prebuilt macOS developer preview archives with SHA-256 checksums.
+
+![Naikaku AI Togo System Workbench UI Preview](./docs/design/naikaku-workbench-concept.png)
+
+*Naikaku AI Togo System Workbench: multi-role mission pipeline, real-time run log, score summary, and role data-governance inspector.*
 
 ## What It Is
 

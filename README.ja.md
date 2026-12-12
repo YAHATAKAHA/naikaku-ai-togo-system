@@ -1,7 +1,9 @@
 # Naikaku AI Togo System
 
 [![License: PolyForm Noncommercial](https://img.shields.io/badge/License-PolyForm%20Noncommercial-blue.svg)](./LICENSE)
+[![CI](https://github.com/YAHATAKAHA/naikaku-ai-togo-system/actions/workflows/ci.yml/badge.svg)](https://github.com/YAHATAKAHA/naikaku-ai-togo-system/actions/workflows/ci.yml)
 [![Tests: 329 passed](https://img.shields.io/badge/Tests-329%20passed-success.svg)](https://github.com/YAHATAKAHA/naikaku-ai-togo-system)
+[![Live Demo](https://img.shields.io/badge/Live%20Demo-Hugging%20Face%20Space-FFD21E?logo=huggingface&logoColor=000)](https://huggingface.co/spaces/EMYSTI/naikaku-ai-togo-demo)
 [![TypeScript: v5](https://img.shields.io/badge/TypeScript-v5-3178c6.svg)](https://www.typescriptlang.org/)
 [![Local LLM: Ollama](https://img.shields.io/badge/Local%20LLM-Ollama%20Ready-black.svg)](https://ollama.com/)
 [![GitHub Discussions](https://img.shields.io/badge/GitHub-Discussions-purple.svg)](https://github.com/YAHATAKAHA/naikaku-ai-togo-system/discussions)
@@ -11,6 +13,16 @@ Naikaku AI Togo System は、日本発・日本語主導の、ソフトウェア
 単一のモデルに作業を任せきるのではなく、計画、実行、批評、監督、採点、記憶、安全確認といった役割に分けてミッションを扱います。ローカル CLI や自動化ツールなどのランナーは、承認ゲート、権限スコープ、実行レシート、成果物レビューの後ろに接続されます。
 
 [English README](./README.md)
+
+### クイック体験・画面プレビュー
+
+- **[ブラウザ上で今すぐ体験する (Hugging Face Demo)](https://huggingface.co/spaces/EMYSTI/naikaku-ai-togo-demo)** — インストール不要・API キー不要で内閣ワークフローのデモをそのまま確認できます。
+- **[7層 情報漏洩防止（DLP）アーキテクチャ解説書](./docs/information-leak-prevention.ja.md)** ([English](./docs/information-leak-prevention.md)) — Ollama 完全オフライン実行、機密情報・マイナンバー自動マスキング、隔離 Worktree 境界保護。
+- **[最新リリース (`v0.1.2`)](https://github.com/YAHATAKAHA/naikaku-ai-togo-system/releases/latest)** — SHA-256 チェックサム付き macOS 開発者プレビューアーカイブ。
+
+![Naikaku AI Togo System ワークベンチ画面イメージ](./docs/design/naikaku-workbench-concept.png)
+
+*Naikaku AI Togo System ワークベンチ画面イメージ：多役割ミッションパイプライン、リアルタイム実行ログ、採点サマリー、ロール別データガバナンス検査ビュー。*
 
 ## 概要
 
