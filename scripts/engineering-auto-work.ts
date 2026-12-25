@@ -199,6 +199,8 @@ async function main() {
         String(options.timeoutMs),
         "--command",
         options.commandOverride || "",
+        ...(["codex", "claude", "qwen"].includes(path.basename(options.commandOverride || ""))
+          ? ["--runner-worktree", options.worktreeDir] : []),
         ...options.argOverride.flatMap((arg) => ["--arg", arg]),
         ...(options.requireReceipt ? ["--require-receipt"] : []),
         "--generated-at",
@@ -738,7 +740,7 @@ function printHelp() {
     "  --command <cmd>            User-installed external runner CLI to invoke.",
     "  --arg <arg>                Repeatable runner arg. Supports {jobPath}, {taskPath}, {receiptDraftPath}, {sessionId}.",
     "  --max-jobs <number>        Max adapter jobs to launch. Default: 1.",
-    "  --worktree <dir>           Git worktree for changed-file audit. Default: current repo.",
+    "  --worktree <dir>           Git worktree for native coding CLI execution and changed-file audit. Default: current repo.",
     "  --timeout-ms <number>      Per-adapter command timeout. Default: 180000.",
     "  --no-require-receipt       Do not fail adapter execution when a receipt is missing.",
     "  --generated-at <iso>       Stable timestamp for tests.",

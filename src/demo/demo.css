@@ -110,3 +110,26 @@ body { margin: 0; background: #f8fbfc; color: var(--demo-ink); }
   .demo-outcome { align-items: flex-start; flex-direction: column; }
   .demo-download { width: 100%; }
 }
+.demo-team-flow {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 8px;
+  margin-top: 18px;
+}
+.demo-team-flow > span {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-width: 0;
+  padding: 10px 12px;
+  border: 1px solid #cad8d8;
+  border-radius: 6px;
+  background: #f8fbfa;
+  font-size: 13px;
+  font-weight: 700;
+}
+.demo-team-flow > span svg { flex: 0 0 auto; color: #137164; }
+.demo-team-flow > p { grid-column: 1/-1; font-size: 13px; margin: 0; line-height: 1.6; }
+@media (max-width: 520px) {
+  .demo-team-flow { grid-template-columns: 1fr; }
+}

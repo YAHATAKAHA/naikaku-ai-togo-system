@@ -2,6 +2,14 @@
 
 All notable public-source changes are tracked here. This project uses a source-available noncommercial license with separate commercial licensing controlled by 合同会社EMYSTI.
 
+## 0.2.0 - 2026-12-25
+
+- New default local team workbench: select a real project, enter a task, assign planning, implementation and review roles, and inspect durable results.
+- Independent local CLI sessions and automatic review-driven revision, with gateway-run test/build checks. The default Codex team uses the operator's existing local authentication; Ollama and optional read-only backends can be assigned separately.
+- Per-run evidence, task history, asynchronous status, stopping and continuing from the saved plan. The new team gateway is available on loopback only.
+- Five localized interfaces, the `naikaku team` command and macOS double-click launcher. Existing single-runner, API and advanced tools remain.
+- Native coding runner working-directory selection is passed to the actual process. License terms are unchanged.
+
 ## 0.1.2 - 2026-11-29
 
 - The quick start now distinguishes local coding from a plan-only preview.

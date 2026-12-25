@@ -2,7 +2,7 @@
 
 [![License: PolyForm Noncommercial](https://img.shields.io/badge/License-PolyForm%20Noncommercial-blue.svg)](./LICENSE)
 [![CI](https://github.com/YAHATAKAHA/naikaku-ai-togo-system/actions/workflows/ci.yml/badge.svg)](https://github.com/YAHATAKAHA/naikaku-ai-togo-system/actions/workflows/ci.yml)
-[![Tests: 329 passed](https://img.shields.io/badge/Tests-329%20passed-success.svg)](https://github.com/YAHATAKAHA/naikaku-ai-togo-system)
+[![Tests: 338 passed](https://img.shields.io/badge/Tests-338%20passed-success.svg)](./docs/releases/v0.2.0.md)
 [![Live Demo](https://img.shields.io/badge/Live%20Demo-Hugging%20Face%20Space-FFD21E?logo=huggingface&logoColor=000)](https://huggingface.co/spaces/EMYSTI/naikaku-ai-togo-demo)
 [![TypeScript: v5](https://img.shields.io/badge/TypeScript-v5-3178c6.svg)](https://www.typescriptlang.org/)
 [![Local LLM: Ollama](https://img.shields.io/badge/Local%20LLM-Ollama%20Ready-black.svg)](https://ollama.com/)
@@ -10,19 +10,19 @@
 
 Naikaku AI Togo System is a Japan-built, multi-model AI cabinet workbench for governed software work, with Japanese as the primary operator language.
 
-Instead of treating one model as an unchecked operator, Naikaku separates a mission into roles: planning, execution, critique, supervision, scoring, memory, and safety. Runners such as local CLIs or automation tools are attached behind approval gates, scoped permissions, receipts, and artifact review.
+Instead of treating one model as an unchecked operator, Naikaku separates planning, implementation and independent review. The v0.2 team workbench runs three independent roles, verifies project commands and feeds an independent review back to the implementer when revision is required. Existing cabinet, single-CLI and goal tools remain available.
 
 [日本語 README](./README.ja.md)
 
 ### Quick Try & Preview
 
 - **[Launch Live Browser Demo (Hugging Face Space)](https://huggingface.co/spaces/EMYSTI/naikaku-ai-togo-demo)** — Try the governed cabinet workflow directly in your browser with zero installation or API keys.
-- **[7-Layer Enterprise DLP Architecture](./docs/information-leak-prevention.md)** ([日本語解説](./docs/information-leak-prevention.ja.md)) — Offline Ollama mode, automated secret/PII redaction, and worktree boundary enforcement.
-- **[Latest Release (`v0.1.2`)](https://github.com/YAHATAKAHA/naikaku-ai-togo-system/releases/latest)** — Prebuilt macOS developer preview archives with SHA-256 checksums.
+- **[Data-governance architecture](./docs/information-leak-prevention.md)** ([日本語解説](./docs/information-leak-prevention.ja.md)) — Role-based data policies and redaction in the governed workflow; local Ollama and CLI workspace boundaries.
+- **[Latest Release (`v0.2.0`)](https://github.com/YAHATAKAHA/naikaku-ai-togo-system/releases/latest)** — macOS developer preview archives with SHA-256 checksums.
 
-![Naikaku AI Togo System Workbench UI Preview](./docs/design/naikaku-workbench-concept.png)
+![Naikaku AI Togo System v0.2 Workbench](./docs/design/naikaku-workbench-v020.jpg)
 
-*Naikaku AI Togo System Workbench: multi-role mission pipeline, real-time run log, score summary, and role data-governance inspector.*
+*Actual v0.2 workbench with example task input. See the [extended workbench design concept](./docs/design/naikaku-workbench-concept.png).*
 
 ## What It Is
 
@@ -84,7 +84,17 @@ npm ci
 npm run dev
 ```
 
-`npm run dev` starts the browser Workbench and the local gateway together. Open the URL printed by Vite and select **Use local Coding CLI**. Enter or edit the task, check the working directory, and choose a locally authenticated runner. **Preview the plan** does not run an engineering task. For gateway-only startup, use `npm run gateway`.
+`npm run dev` starts the browser Workbench and local gateway together. Select a project folder, write a task, choose the three roles and press **Start cabinet**. The default roles use independently launched sessions of an already authenticated Codex CLI; a separate provider key is not required for ChatGPT-login users. On macOS the developer-preview archive also includes the double-clickable `Start Naikaku.command` launcher (Node.js 22+ required). **Single CLI** and **Preview plan only** remain separate options.
+
+### Independent local team
+
+- Planner and reviewer use separate read-only sessions; the Codex executor runs with workspace-write permissions in the selected folder. Project test/build commands are independently rerun by the gateway.
+- A revise verdict sends the actual findings and failed checks back to a new executor session, up to the chosen round limit. A pass requires an independent pass verdict and passing detected checks. With no recognized checks, the run remains available for manual review.
+- Planning/review can use Codex, installed Ollama models, Claude Code, Qwen Code, or an API configuration selected from the existing BYOK settings. Codex is the team's writable implementation adapter. Claude and Qwen require upstream login and were not live-verified for this release; existing single-runner adapters remain available.
+- Runs keep local plans, session or invocation IDs, transcripts, changed-file hashes, verification output and verdicts. Stop or continue from the saved history; continued execution uses a fresh session.
+- Node.js test/build scripts and Python unittest suites in `tests/` are detected. The team does not authorize commits or deployment. Inspect the actual diff before releasing.
+
+The team gateway is loopback-only. Remote CLI inference uses the operator's own subscription or provider account; it is not the same as offline inference. Ollama uses locally installed models. Log masking and scoped prompts are not a guarantee of data-loss prevention across all third-party tools; choose the appropriate model and project for confidential work.
 
 ### Naikaku CLI
 
@@ -96,6 +106,9 @@ npm link
 naikaku doctor
 naikaku start
 naikaku gateway
+naikaku team --project /path/to/project "Implement and test the feature"
+naikaku team --project /path/to/project --planner ollama:qwen2.5-coder:1.5b "Fix input validation"
+naikaku team --list
 naikaku task "Prepare a reviewed implementation plan"
 naikaku goal "Implement and verify user session timeout" --max-cycles 3
 ```
@@ -121,14 +134,13 @@ naikaku goal "Implement password complexity validator with tests" --provider oll
 
 ### Enterprise Data Loss Prevention (DLP) Architecture
 
-Naikaku is built with a zero-leak, defense-in-depth posture specifically designed for corporate data sovereignty:
+Naikaku uses layered data boundaries and evidence for careful corporate adoption. These controls are not a guarantee of zero leakage across third-party tools:
 
-- **Zero External Egress / 100% Offline (Ollama)**: Execute autonomous engineering workflows on air-gapped networks or local machines without transmitting a single packet externally.
+- **Local inference (Ollama)**: Use an installed local model for eligible roles without an inference API key. Other selected CLI and API roles may use remote services.
 - **Zero Raw Secrets**: API keys are never stored in UI or browser storage; references use server-side environment variable aliases.
 - **Real-Time DLP Sanitizer**: Automatically detects and masks cloud tokens (AWS, GCP, GitHub), private keys, Japanese My Numbers, credit cards, and telephone numbers.
-- **Sandbox Worktree & Path Traversal Guard**: Prevents unauthorized access or modification to host credentials (`.env`, `~/.ssh`, `~/.aws`, `/etc/passwd`).
-- **Public Safety Auditor Veto**: Instantly blocks unauthorized outbound exfiltration commands (`curl -d`, netcat, unauthorized `git push`).
-- **Tamper-Evident SHA-256 Receipts**: Cryptographically signed audit packages (`receipt.json`) for corporate compliance and security officers.
+- **Scoped workspace and path checks**: Team Codex roles use the selected project and native read-only/workspace-write modes. The legacy policy classifies sensitive paths and high-impact actions. The third-party tool's sandbox governs actual access.
+- **Evidence and safety review**: The legacy automation policy checks high-impact actions; the independent team workflow does not authorize deployments or external sends. SHA-256 fingerprints and recorded checks support audit.
 
 For complete architectural specifications, see [Data Loss Prevention (DLP) Architecture](./docs/information-leak-prevention.md) (Japanese: [docs/information-leak-prevention.ja.md](./docs/information-leak-prevention.ja.md)).
 
@@ -136,7 +148,7 @@ The repository does not ship API keys, runner tokens, or hosted credentials. Lea
 
 ### Local Coding CLIs
 
-For code work, the easiest path is to use an already authenticated local CLI rather than copying a provider key into the Workbench. Click **Use local Coding CLI** on the first screen after starting the gateway; Naikaku checks the local `codex`, `claude`, and `qwen` commands, then offers only fixed gateway-side runner templates. The browser never receives the CLI login, Coding Plan credential, or an arbitrary shell command.
+For code work, the easiest path is to use an already authenticated local CLI rather than copying a provider key into the Workbench. The **Single CLI** option remains available on the first screen; Naikaku checks the local `codex`, `claude`, and `qwen` commands, then offers fixed gateway-side runner templates. The browser never receives the CLI login, Coding Plan credential, or an arbitrary shell command.
 
 For Qwen Code, install and authenticate the upstream CLI first, run `qwen`, then use `/auth` and select **Alibaba ModelStudio -> Coding Plan** (or another supported provider). After the local command is detected, enable `qwen-code-local`, review the scoped worktree, and explicitly confirm the adapter for that run. The template uses controlled Auto mode with a turn/tool budget, captures stdout/stderr, and still requires a Naikaku receipt before implementation can be accepted.
 
@@ -164,8 +176,8 @@ Latest release:
 Run from the archive:
 
 ```bash
-tar -xzf naikaku-ai-togo-system-0.1.2-mac-dev-preview.tar.gz
-cd naikaku-ai-togo-system-0.1.2-mac-dev-preview
+tar -xzf naikaku-ai-togo-system-0.2.0-mac-dev-preview.tar.gz
+cd naikaku-ai-togo-system-0.2.0-mac-dev-preview
 npm ci
 npm run dev
 ```

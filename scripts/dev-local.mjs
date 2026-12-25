@@ -106,7 +106,7 @@ function withDefaultViteHost(args) {
 }
 
 async function waitForGateway(child) {
-  const deadline = Date.now() + 6_000;
+  const deadline = Date.now() + 30_000;
   while (Date.now() < deadline) {
     if (child.exitCode !== null) {
       throw new Error(`Local gateway exited with code ${child.exitCode} before it became ready.`);

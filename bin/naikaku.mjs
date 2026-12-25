@@ -24,6 +24,7 @@ const copy = {
     gateway: "ローカル gateway を起動します。",
     task: "統制された task を準備します。既定では外部 runner を始めません。",
     goal: "自律目標達成エンジン (/goal) を実行し、内閣閣議と実テストを経てコードと証跡を生成します。",
+    team: "独立した計画・実行・審査の AI チームを起動します。",
     verify: "公開ソースの検証一式を実行します。",
     version: "CLI のバージョンを表示します。",
     boundary: "provider key は受け取りません。Coding CLI の認証情報は upstream CLI と本機に残ります。",
@@ -67,6 +68,7 @@ const copy = {
     gateway: "Start the local gateway.",
     task: "Prepare a governed task. It does not start an external runner by default.",
     goal: "Run autonomous goal execution (/goal) with multi-agent cabinet deliberation and verified evidence.",
+    team: "Start an independent planning, implementation and review team.",
     verify: "Run the public-source verification suite.",
     version: "Print the CLI version.",
     boundary: "The CLI never accepts provider keys. Coding CLI credentials remain with the upstream CLI and this machine.",
@@ -110,6 +112,7 @@ const copy = {
     gateway: "启动本地 gateway。",
     task: "准备受治理任务；默认不启动外部 runner。",
     goal: "运行自律目标达成引擎 (/goal)，经内阁多智能体审议、实机测试并生成可信证据。",
+    team: "启动独立的规划、执行、审查 AI 团队。",
     verify: "运行开源验证套件。",
     version: "显示 CLI 版本。",
     boundary: "CLI 不接收 provider key。Coding CLI 登录信息保留在上游 CLI 和本机。",
@@ -153,6 +156,7 @@ const copy = {
     gateway: "啟動 local gateway。",
     task: "準備受治理的 task；預設不啟動外部 runner。",
     goal: "執行自律目標達成引擎 (/goal)，經內閣多代理人審議、實機測試並產出可信證據。",
+    team: "啟動獨立的規劃、執行、審查 AI 團隊。",
     verify: "執行開源驗證套件。",
     version: "顯示 CLI 版本。",
     boundary: "CLI 不接收 provider key。Coding CLI 認證資訊保留於上游 CLI 和本機。",
@@ -196,6 +200,7 @@ const copy = {
     gateway: "로컬 gateway를 시작합니다.",
     task: "관리되는 task를 준비합니다. 기본값으로 외부 runner를 시작하지 않습니다.",
     goal: "자율 목표 달성 엔진 (/goal)을 실행하여 다중 에이전트 내각 심의 및 검증된 증거를 생성합니다.",
+    team: "독립적인 계획, 실행, 검토 AI 팀을 시작합니다.",
     verify: "오픈 소스 검증 모음을 실행합니다.",
     version: "CLI 버전을 표시합니다.",
     boundary: "CLI는 provider key를 받지 않습니다. Coding CLI 인증 정보는 upstream CLI와 이 컴퓨터에 남습니다.",
@@ -271,6 +276,9 @@ async function main() {
     case "goal":
       await runTsx("scripts/naikaku-goal.ts", args);
       return;
+    case "team":
+      await runTsx("scripts/naikaku-team.ts", args);
+      return;
     case "verify":
       await runNpm(["run", "ci:open-source", ...args]);
       return;
@@ -295,6 +303,7 @@ function printHelp(locale) {
   printCommand("naikaku gateway", text.gateway);
   printCommand("naikaku task \"...\"", text.task);
   printCommand("naikaku goal \"...\"", text.goal);
+  printCommand("naikaku team --help", text.team);
   printCommand("naikaku verify", text.verify);
   printCommand("naikaku version", text.version);
   printSection(text.firstSteps);

@@ -2,7 +2,7 @@
 
 [![License: PolyForm Noncommercial](https://img.shields.io/badge/License-PolyForm%20Noncommercial-blue.svg)](./LICENSE)
 [![CI](https://github.com/YAHATAKAHA/naikaku-ai-togo-system/actions/workflows/ci.yml/badge.svg)](https://github.com/YAHATAKAHA/naikaku-ai-togo-system/actions/workflows/ci.yml)
-[![Tests: 329 passed](https://img.shields.io/badge/Tests-329%20passed-success.svg)](https://github.com/YAHATAKAHA/naikaku-ai-togo-system)
+[![Tests: 338 passed](https://img.shields.io/badge/Tests-338%20passed-success.svg)](./docs/releases/v0.2.0.md)
 [![Live Demo](https://img.shields.io/badge/Live%20Demo-Hugging%20Face%20Space-FFD21E?logo=huggingface&logoColor=000)](https://huggingface.co/spaces/EMYSTI/naikaku-ai-togo-demo)
 [![TypeScript: v5](https://img.shields.io/badge/TypeScript-v5-3178c6.svg)](https://www.typescriptlang.org/)
 [![Local LLM: Ollama](https://img.shields.io/badge/Local%20LLM-Ollama%20Ready-black.svg)](https://ollama.com/)
@@ -10,19 +10,19 @@
 
 Naikaku AI Togo System は、日本発・日本語主導の、ソフトウェア開発向けマルチモデル AI 内閣ワークベンチです。
 
-単一のモデルに作業を任せきるのではなく、計画、実行、批評、監督、採点、記憶、安全確認といった役割に分けてミッションを扱います。ローカル CLI や自動化ツールなどのランナーは、承認ゲート、権限スコープ、実行レシート、成果物レビューの後ろに接続されます。
+単一のモデルに作業を任せきるのではなく、計画・実行・独立審査を分担します。v0.2 のチームワークベンチでは別セッションで三つの役割が動き、実際のテスト結果を確認し、審査で不備が見つかれば自動で修正に戻ります。従来の内閣制ワークベンチ、単独 CLI、goal 機能も引き続き利用できます。
 
 [English README](./README.md)
 
 ### クイック体験・画面プレビュー
 
 - **[ブラウザ上で今すぐ体験する (Hugging Face Demo)](https://huggingface.co/spaces/EMYSTI/naikaku-ai-togo-demo)** — インストール不要・API キー不要で内閣ワークフローのデモをそのまま確認できます。
-- **[7層 情報漏洩防止（DLP）アーキテクチャ解説書](./docs/information-leak-prevention.ja.md)** ([English](./docs/information-leak-prevention.md)) — Ollama 完全オフライン実行、機密情報・マイナンバー自動マスキング、隔離 Worktree 境界保護。
-- **[最新リリース (`v0.1.2`)](https://github.com/YAHATAKAHA/naikaku-ai-togo-system/releases/latest)** — SHA-256 チェックサム付き macOS 開発者プレビューアーカイブ。
+- **[データガバナンス設計](./docs/information-leak-prevention.ja.md)** ([English](./docs/information-leak-prevention.md)) — 従来の内閣ワークフローにおける役割別データポリシーとマスキング、ローカル Ollama、CLI の作業範囲。
+- **[最新リリース (`v0.2.0`)](https://github.com/YAHATAKAHA/naikaku-ai-togo-system/releases/latest)** — SHA-256 チェックサム付き macOS 開発者プレビューアーカイブ。
 
-![Naikaku AI Togo System ワークベンチ画面イメージ](./docs/design/naikaku-workbench-concept.png)
+![Naikaku AI Togo System v0.2 ワークベンチ](./docs/design/naikaku-workbench-v020.jpg)
 
-*Naikaku AI Togo System ワークベンチ画面イメージ：多役割ミッションパイプライン、リアルタイム実行ログ、採点サマリー、ロール別データガバナンス検査ビュー。*
+*v0.2 の実画面（依頼の入力例）。[拡張ワークベンチの設計イメージ](./docs/design/naikaku-workbench-concept.png)も公開しています。*
 
 ## 概要
 
@@ -86,7 +86,18 @@ npm ci
 npm run dev
 ```
 
-`npm run dev` はブラウザの Workbench とローカルゲートウェイをまとめて起動します。Vite が表示した URL を開き、**本機の Coding CLI を使う** を選びます。同じ画面で依頼を書き、作業ディレクトリを確認して、本機で認証済みの CLI を選べます。**計画だけ試す** では実装を実行しません。ゲートウェイだけを起動するには `npm run gateway` を使います。
+`npm run dev` は Workbench とローカルゲートウェイをまとめて起動します。作業フォルダを選び、依頼を書き、三つの役割を確認して **内閣で実行** を押します。既定では本機で認証済みの Codex CLI を三つの独立したセッションで利用します。ChatGPT で認証済みなら、別途 API キーを設定する必要はありません。macOS の開発者向けアーカイブには、Node.js 22 以上でダブルクリック起動できる `Start Naikaku.command` も含まれます。**単独 CLI** と **計画だけ試す** は引き続き利用できます。
+
+### 独立した AI 内閣による開発
+
+v0.2 では計画・実行・審査を独立させ、審査結果を次の実行セッションに引き継ぎます。実際のプロジェクトでテストやビルドを再実行し、審査と検証結果がそろった場合に合格とします。検証コマンドが見つからないときは確認待ちになります。
+
+- 計画・審査は Codex、導入済みの Ollama モデル、Claude Code、Qwen Code、既存の BYOK 設定から選択できます。実装を担当する書き込み可能なアダプターは Codex です。Claude / Qwen の実アカウントを使った検証は今回未実施です。
+- 審査で修正が必要と判断された場合、指摘と検証結果を次の実行セッションに渡し、設定した上限まで自動的に見直します。
+- 計画、セッション ID、操作ログ、変更ファイル、検証結果を実行ごとにローカルへ保存します。履歴からの停止・続行にも対応します。
+- Node.js の test / build スクリプトと Python の tests ディレクトリにある unittest を検出します。コミットやデプロイは自動実行しません。
+
+ローカル CLI であっても、モデルの推論はクラウド側で行われる場合があります。利用者自身の契約・利用枠が適用されます。Ollama は導入済みのローカルモデルを使用します。機密情報を扱う際は利用するモデルと作業フォルダの範囲をご確認ください。
 
 ### Naikaku CLI
 
@@ -98,6 +109,9 @@ npm link
 naikaku doctor
 naikaku start
 naikaku gateway
+naikaku team --project /path/to/project "機能を実装してテストする"
+naikaku team --project /path/to/project --planner ollama:qwen2.5-coder:1.5b "入力検証を修正"
+naikaku team --list
 naikaku task "レビュー可能な実装計画を準備する"
 naikaku goal "セッション有効期限チェックの実装とテスト" --max-cycles 3
 ```
@@ -125,12 +139,11 @@ naikaku goal "パスワード強度バリデータの実装とテスト作成" -
 
 Naikaku は、日本企業の現場が最も重視する「機密情報・個人情報・ソースコードの外部漏洩防止」を最重要課題として位置づけています：
 
-- **社外通信ゼロ・完全オフライン動作**: 本機ローカル LLM（Ollama）により、外部クラウドへ一切データを送信せず閉域網・オンプレミスで自律開発が完結。
+- **本機推論（Ollama）**: 導入済みローカルモデルを対応する役割に使用できます。外部 CLI や API を選択した場合は外部サービスが利用されることがあります。
 - **生シークレット非保持**: ブラウザや UI に平文の API キーを持たせず、環境変数エイリアスによる間接参照を採用。
 - **リアルタイム DLP サニタイザー**: AWS / GCP キー、GitHub トークン、SSH 秘密鍵、パスワード、マイナンバー（個人番号）、クレジットカード番号、電話番号をリアルタイム検知して自動マスキング。
-- **隔離 Worktree ＆ パストラバーサル防止**: ホスト OS の重要ファイル（`.env`、`~/.ssh`、`~/.aws`、`/etc/passwd`）へのアクセスや外部脱出（`../../`）を物理遮断。
-- **国家公安監査による外部送信遮断**: `curl -d`、反転シェル、未承認 `git push` を検知した瞬間に内閣採決で即時 BLOCK（執行停止）。
-- **SHA-256 改竄防止セッション受領書**: 監査・法務部門に提出可能な暗号学的実行エビデンス（`receipt.json`）を自動出力。
+- **作業範囲とパス確認**: 新しい内閣の Codex セッションは選択した作業フォルダを起点とし、計画・審査を読み取り専用、実行を書き込み可能に分離します。実際のアクセス制御は各 CLI のサンドボックスにも依存します。
+- **安全確認と証跡**: 既存のポリシーは高影響操作を確認します。新しい内閣はデプロイや外部送信を許可せず、ファイルの SHA-256 ハッシュと検証記録を残します。完全な情報漏洩防止を保証するものではありません。
 
 詳細なセキュリティ設計と検証手順については [情報漏洩防止（DLP）アーキテクチャ解説書](./docs/information-leak-prevention.ja.md) をご覧ください。
 
@@ -138,7 +151,7 @@ Naikaku は、日本企業の現場が最も重視する「機密情報・個人
 
 ### 本機の Coding CLI
 
-コード工程では、provider key を Workbench に貼り付ける代わりに、すでに認証済みの本機 CLI を使う方法が最も簡単です。gateway 起動後の最初の画面で **本機の Coding CLI を使う** を選ぶと、Naikaku は本機の `codex`、`claude`、`qwen` コマンドを確認し、固定された gateway 側 runner テンプレートだけを表示します。ブラウザには CLI のログイン情報、Coding Plan の認証情報、任意の shell コマンドを渡しません。
+コード工程では、provider key を Workbench に貼り付ける代わりに、すでに認証済みの本機 CLI を使う方法が最も簡単です。最初の画面で **単独 CLI** を選ぶと、Naikaku は本機の `codex`、`claude`、`qwen` コマンドを確認し、固定された gateway 側 runner テンプレートを表示します。ブラウザには CLI のログイン情報、Coding Plan の認証情報、任意の shell コマンドを渡しません。
 
 Qwen Code は先に upstream CLI を導入して認証します。`qwen` を起動し、`/auth` から **Alibaba ModelStudio -> Coding Plan**（または対応 provider）を選択してください。本機でコマンドが検出された後、`qwen-code-local` を有効にし、対象 worktree を確認してから、その実行に限って adapter を明示確認します。テンプレートは YOLO ではなく制御された Auto mode と turn/tool の上限を使い、stdout/stderr を記録します。Naikaku のレシートがない実装は、完了として受け入れません。
 
@@ -166,8 +179,8 @@ npm run open-source:mvp-check
 アーカイブから起動:
 
 ```bash
-tar -xzf naikaku-ai-togo-system-0.1.2-mac-dev-preview.tar.gz
-cd naikaku-ai-togo-system-0.1.2-mac-dev-preview
+tar -xzf naikaku-ai-togo-system-0.2.0-mac-dev-preview.tar.gz
+cd naikaku-ai-togo-system-0.2.0-mac-dev-preview
 npm ci
 npm run dev
 ```

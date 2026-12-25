@@ -116,10 +116,14 @@ import {
   scopeExecutorHandoffForRunner
 } from "./runnerScope";
 import { evaluateSandboxAction, type SandboxActionRequest } from "./sandboxPolicy";
+import { LocalTeamService } from "./localTeamRunner";
+import { localTeamReadiness, runTeamProcess } from "./localTeamAdapters";
+import type { TeamRequest } from "../src/domain/localTeam";
 
 const port = Number(process.env.NAIKAKU_GATEWAY_PORT || 8787);
 const host = process.env.NAIKAKU_GATEWAY_HOST || "127.0.0.1";
 const corsOrigin = process.env.NAIKAKU_CORS_ORIGIN || "http://127.0.0.1:5173";
+const localTeams = new LocalTeamService();
 const issuedCodingAgentRunnerLeases = new Map<string, {
   leaseId: string;
   sessionId: string;
@@ -148,6 +152,7 @@ const server = createServer(async (request, response) => {
         ok: true,
         service: "naikaku-local-gateway",
         capabilities: [
+          "local-team",
           "provider-test",
           "cabinet-run",
           "automation-plan",
@@ -1230,6 +1235,64 @@ const server = createServer(async (request, response) => {
       return;
     }
 
+    if (requestUrl.pathname.startsWith("/v1/team/local/")) {
+      const loopback = ["127.0.0.1", "::1", "::ffff:127.0.0.1"];
+      const origin = request.headers.origin;
+      let trustedOrigin = !origin;
+      if (origin) {
+        try {
+          const url = new URL(origin);
+          trustedOrigin = ["http:", "https:"].includes(url.protocol) &&
+            ["localhost", "127.0.0.1", "[::1]"].includes(url.hostname);
+        } catch {}
+      }
+      if (!loopback.includes(request.socket.remoteAddress || "") || !trustedOrigin) {
+        sendJson(response, 403, { message: "The local team and project chooser are available only from this computer." });
+        return;
+      }
+      try {
+        const base = "/v1/team/local";
+        if (request.method === "GET" && requestUrl.pathname === base + "/readiness") {
+          sendJson(response, 200, await localTeamReadiness());
+          return;
+        }
+        if (request.method === "POST" && requestUrl.pathname === base + "/choose-project") {
+          if (process.platform !== "darwin") throw new Error("Enter the project path on this platform.");
+          const result = await runTeamProcess("/usr/bin/osascript", ["-e", 'POSIX path of (choose folder with prompt "Naikaku: Select a project")'],
+            process.cwd(), new AbortController().signal, 120_000);
+          if (result.code !== 0) throw new Error("No folder selected.");
+          sendJson(response, 200, { project: result.stdout.trim() });
+          return;
+        }
+        if (requestUrl.pathname === base + "/runs") {
+          if (request.method === "GET") {
+            sendJson(response, 200, await localTeams.list());
+            return;
+          }
+          if (request.method === "POST") {
+            sendJson(response, 202, await localTeams.start(await readJson<Partial<TeamRequest>>(request)));
+            return;
+          }
+        }
+        const route = requestUrl.pathname.match(/^\/v1\/team\/local\/runs\/([0-9a-f-]{36})(?:\/(stop|resume))?$/i);
+        if (route) {
+          const [, id, action] = route;
+          if (!action && request.method === "GET") {
+            sendJson(response, 200, await localTeams.get(id));
+            return;
+          }
+          if (action && request.method === "POST") {
+            sendJson(response, 200, action === "stop" ? await localTeams.stop(id) : await localTeams.resume(id));
+            return;
+          }
+        }
+        sendJson(response, 404, { message: "Unknown local team route." });
+      } catch (error) {
+        sendJson(response, 422, { message: error instanceof Error ? error.message : "Local team request failed." });
+      }
+      return;
+    }
+
     if (request.method === "POST" && requestUrl.pathname === "/v1/engineering/auto-work") {
       const body = await readJson<EngineeringAutoWorkGatewayRequest>(request);
       const result = runEngineeringAutoWorkGateway(body);
@@ -1312,6 +1375,18 @@ const server = createServer(async (request, response) => {
 server.listen(port, host, () => {
   console.log(`Naikaku local gateway listening on http://${host}:${port}`);
 });
+let gatewayStopping = false;
+function shutdownGateway() {
+  if (gatewayStopping) return;
+  gatewayStopping = true;
+  server.close();
+  void localTeams.stopAll().finally(() => {
+    server.closeAllConnections();
+    process.exit(0);
+  });
+}
+process.once("SIGINT", shutdownGateway);
+process.once("SIGTERM", shutdownGateway);
 
 function setCors(response: ServerResponse, request: IncomingMessage) {
   response.setHeader("Access-Control-Allow-Origin", allowedCorsOrigin(request.headers.origin));

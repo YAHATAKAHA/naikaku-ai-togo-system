@@ -23,6 +23,7 @@ interface EngineeringRunAdapterOptions {
   outputDir: string;
   commandOverride: string | null;
   argOverride: string[];
+  runnerWorktree: string | null;
   allowReviewOnly: boolean;
   requireReceipt: boolean;
   maxJobs: number;
@@ -179,8 +180,32 @@ async function runJob({
   options: EngineeringRunAdapterOptions;
 }): Promise<AdapterJobRun> {
   const command = options.commandOverride ?? job.commandPlan.command;
+  const cwd = path.resolve(options.runnerWorktree || job.commandPlan.workingDirectory || ".");
+  const scoped = cwd !== process.cwd() && Boolean(options.runnerWorktree);
   const args = (options.commandOverride ? options.argOverride : job.commandPlan.args)
-    .map((arg) => substituteArg(arg, { jobPath, job }));
+    .map((arg) => substituteArg(arg, { jobPath, job, absolute: scoped }));
+  if (scoped && args.length && (job.executable || options.allowReviewOnly) && ["codex", "claude", "qwen"].includes(path.basename(command))) {
+    const artifactDirs = [...new Set([
+      ...(job.receiptDraftPath ? [path.dirname(path.resolve(job.receiptDraftPath))] : []),
+      ...job.evidence.expectedArtifacts.map(artifact => path.dirname(path.resolve(artifact.path)))
+    ])];
+    for (const dir of artifactDirs) {
+      const relative = path.relative(process.cwd(), dir);
+      if (!relative || relative.startsWith("..") || path.isAbsolute(relative)) throw new Error("Legacy artifact directory must be inside the Naikaku root.");
+      await mkdir(dir, { recursive: true });
+    }
+    if (path.basename(command) === "codex") {
+      args.splice(args.length - 1, 0, ...artifactDirs.flatMap(dir => ["--add-dir", dir]));
+    }
+    if (path.basename(command) === "claude") {
+      args.splice(args.length - 1, 0, ...artifactDirs.flatMap(dir => ["--add-dir", dir]));
+    }
+    const promptIndex = path.basename(command) === "qwen" ? args.indexOf("--prompt") + 1 : args.length - 1;
+    if (promptIndex >= 0 && promptIndex < args.length) {
+      args[promptIndex] += "\nUse only the selected working directory for code changes. Task-document paths and receipt artifact references are relative to the Naikaku root: " + process.cwd() +
+        ". Write evidence only into the explicitly named artifact directories. Changed-file references must be relative to the Naikaku root for the legacy audit.";
+    }
+  }
   const stdoutPath = relativePath(path.resolve(options.outputDir, "transcripts", `${safeFileStem(job.sessionId)}.stdout.log`));
   const stderrPath = relativePath(path.resolve(options.outputDir, "transcripts", `${safeFileStem(job.sessionId)}.stderr.log`));
   const adapterExecutionReceiptPath = relativePath(path.resolve(
@@ -222,7 +247,7 @@ async function runJob({
 
   return finalizeRun(await runProcess({
     ...base,
-    cwd: path.resolve(job.commandPlan.workingDirectory || "."),
+    cwd,
     timeoutMs: options.timeoutMs
   }), options.generatedAt);
 }
@@ -439,11 +464,12 @@ async function readJson<T>(filePath: string): Promise<T> {
   return JSON.parse(await readFile(filePath, "utf8")) as T;
 }
 
-function substituteArg(arg: string, { jobPath, job }: { jobPath: string; job: ExternalRunnerAdapterJob }) {
+function substituteArg(arg: string, { jobPath, job, absolute }: { jobPath: string; job: ExternalRunnerAdapterJob; absolute?: boolean }) {
+  const artifactPath = (value: string) => absolute && value ? path.resolve(value) : value;
   return arg
-    .replaceAll("{jobPath}", jobPath)
-    .replaceAll("{taskPath}", job.taskPath)
-    .replaceAll("{receiptDraftPath}", job.receiptDraftPath ?? "")
+    .replaceAll("{jobPath}", artifactPath(jobPath))
+    .replaceAll("{taskPath}", artifactPath(job.taskPath))
+    .replaceAll("{receiptDraftPath}", artifactPath(job.receiptDraftPath ?? ""))
     .replaceAll("{sessionId}", job.sessionId);
 }
 
@@ -509,6 +535,7 @@ function parseArgs(args: string[]): EngineeringRunAdapterOptions {
     outputDir: "output/engineering-adapter-run",
     commandOverride: null,
     argOverride: [],
+    runnerWorktree: null,
     allowReviewOnly: false,
     requireReceipt: false,
     maxJobs: Number.POSITIVE_INFINITY,
@@ -535,6 +562,9 @@ function parseArgs(args: string[]): EngineeringRunAdapterOptions {
       index += 1;
     } else if (arg === "--arg") {
       options.argOverride.push(args[index + 1] || "");
+      index += 1;
+    } else if (arg === "--runner-worktree") {
+      options.runnerWorktree = args[index + 1] || null;
       index += 1;
     } else if (arg === "--allow-review-only") {
       options.allowReviewOnly = true;

@@ -33,7 +33,7 @@ import { GoalRunnerPanel } from "./components/GoalRunnerPanel";
 import { LocalCodingCliPanel } from "./components/LocalCodingCliPanel";
 import { ProviderReadinessPanel } from "./components/ProviderReadinessPanel";
 import { ProductReadinessPanel } from "./components/ProductReadinessPanel";
-import { QuickStartPanel } from "./components/QuickStartPanel";
+import { LocalTeamWorkbench } from "./components/LocalTeamWorkbench";
 import { ReleaseRehearsalPanel } from "./components/ReleaseRehearsalPanel";
 import { RoleInspector } from "./components/RoleInspector";
 import { RoleRail } from "./components/RoleRail";
@@ -5946,18 +5946,18 @@ export function App() {
 
       {workspaceView === "guided" ? (
         <section className="guided-workspace">
-          <QuickStartPanel
-            copy={copy.quickStart}
+          <LocalTeamWorkbench
+            locale={locale}
+            apiRoles={workspace.roles}
             mission={quickStartMission}
-            activeRoles={activeRoles.length}
-            run={run}
-            runState={runState}
             onMissionChange={updateMission}
-            onRunDry={() => void runCabinet("dry-run")}
-            onOpenProviders={() => openAdvanced("providers")}
-            onOpenEngineering={openEngineeringFromQuickStart}
-            onOpenCabinet={() => openAdvanced("cabinet")}
-            onOpenAdvanced={() => openAdvanced("cabinet")}
+            onPreview={() => {
+              openAdvanced("cabinet");
+              void runCabinet("dry-run");
+            }}
+            onProviders={() => openAdvanced("providers")}
+            onSingle={openEngineeringFromQuickStart}
+            onAdvanced={() => openAdvanced("cabinet")}
           />
         </section>
       ) : (

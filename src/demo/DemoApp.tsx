@@ -1,17 +1,21 @@
 import { useState } from "react";
 import {
   ArrowUpRight,
+  Brain,
   CheckCircle2,
+  Code2,
   Download,
   GitBranch,
   Languages,
   Play,
+  ScanEye,
   ShieldCheck,
   Workflow
 } from "lucide-react";
 import { createBrowserDemoRun, serializeBrowserDemoRun } from "./demoRun";
 import type { CabinetRun, CabinetStageId } from "../domain/types";
 import { supportedLocales, type SupportedLocale } from "../i18n";
+import { localTeamCopy } from "../localTeamCopy";
 import "./demo.css";
 
 type StageCopy = {
@@ -290,6 +294,14 @@ const copy: Record<SupportedLocale, DemoCopy> = {
   }
 };
 
+const teamIntro: Record<SupportedLocale, string> = {
+  ja: "v0.2 のローカル版では、独立した三つの AI セッションが計画・実装・審査を分担します。修正指示は実行担当へ自動で戻ります。このページは実行しない体験版です。",
+  en: "In the v0.2 local workbench, three independent AI sessions plan, implement and review. Revision findings return to the implementer automatically. This browser demonstration does not execute them.",
+  "zh-Hans": "v0.2 本地版由三个独立 AI 会话负责规划、实现、审查，退修意见会自动返回执行者。本页只演示，不会执行工程。",
+  "zh-Hant": "v0.2 本機版由三個獨立 AI 工作階段負責規劃、實作、審查，退修意見會自動返回執行者。本頁只展示，不會執行工程。",
+  ko: "v0.2 로컬 작업대에서는 독립적인 AI 세션 세 개가 계획, 구현, 검토를 담당합니다. 수정 요청은 실행 담당에게 자동으로 전달됩니다. 이 페이지는 실행하지 않는 데모입니다."
+};
+
 const stageOrder: CabinetStageId[] = [
   "intake",
   "planning",
@@ -306,6 +318,7 @@ export function DemoApp() {
   const [run, setRun] = useState<CabinetRun | null>(null);
   const [running, setRunning] = useState(false);
   const text = copy[locale];
+  const team = localTeamCopy[locale];
 
   function startDemo() {
     if (running) return;
@@ -348,6 +361,12 @@ export function DemoApp() {
         <h1 id="demo-title">{text.title}</h1>
         <p>{text.subtitle}</p>
         <div className="demo-notice"><ShieldCheck size={18} aria-hidden="true" />{text.demoNotice}</div>
+        <div className="demo-team-flow" aria-label={team.team}>
+          <span><Brain size={17} /> {team.planner}</span>
+          <span><Code2 size={17} /> {team.executor}</span>
+          <span><ScanEye size={17} /> {team.reviewer}</span>
+          <p>{teamIntro[locale]}</p>
+        </div>
       </section>
 
       <section className="demo-workspace" aria-label={text.pipeline}>
